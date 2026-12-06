@@ -1,0 +1,11 @@
+# local run artefacts
+*.log
+*.out
+results/
+run-*.json
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
