@@ -121,4 +121,4 @@ lua53 runner.lua --root /path/to/ygopro --paths examples/script --cases examples
 
 ## License
 
-MIT
+MIT，全文见 [LICENSE](LICENSE)。
