@@ -125,6 +125,13 @@ function M.install(env)
         return nil
     end
 
+    -- 保活标记（libgroup.cpp:948）：处理过程中让组里的卡别散场。真引擎里是给
+    -- 每张卡挂一个「这次别走」的标志；加载期不会真处理效果，记个字段就行。
+    function Group:KeepAlive()
+        self.keep_alive = true
+        return self
+    end
+
     function Group:Remove(f, ex, ...)
         local skip = build_exclusion(ex)
         local keep = {}
@@ -391,6 +398,14 @@ function M.install(env)
 
     -- Card-level registration shortcuts.
     function Card:EnableReviveLimit() self.revive_limit = true end
+
+    -- 计数器许可（libcard.cpp:3899）：允许这张卡承载某种指示物，第二个参数
+    -- 是位置、可省。加载期只关心「调了不崩」，记下来就够。
+    function Card:EnableCounterPermit(counter, location)
+        need_number("EnableCounterPermit", counter)
+        self.counter_permits = self.counter_permits or {}
+        self.counter_permits[counter] = location or 0xff
+    end
     function Card:SetUniqueOnField(unique, self_trigger, code)
         self.unique_on_field = true
         self.unique_code = code
@@ -725,6 +740,14 @@ function M.install(env)
     function Duel.GetFlagEffectLabel(tp, code) return nil end
     function Duel.SetFlagEffectLabel(tp, code, label) end
     function Duel.RegisterFlagEffect(tp, code, reset, prop, count) return 0 end
+
+    -- 全局标志（libduel.cpp:5359），例如 GLOBALFLAG_SELF_TOGRAVE。
+    -- 它影响的是对局中的行为，加载期记一下即可。
+    function Duel.EnableGlobalFlag(flag)
+        need_number("EnableGlobalFlag", flag)
+        Duel.global_flags = Duel.global_flags or {}
+        Duel.global_flags[flag] = true
+    end
     function Duel.RegisterEffect(e, tp) end
     function Duel.IsPlayerAffectedByEffect(tp, code) return nil end
     function Duel.IsPlayerCanRemove(tp) return true end
