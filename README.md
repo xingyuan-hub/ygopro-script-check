@@ -8,8 +8,11 @@
 
 - 调了引擎里不存在的 `Duel.*` / `Card:*` / `Group:*` 方法
 - 给 API 传了错误类型的参数（例如 `SetOperation(nil)`）
-- 触发效果 / 起动效果 / 快速效果注册了，却漏了 `description`
-- `EFFECT_CANNOT_TRIGGER` 忘了 `SetReset`，会整局生效
+- 注册了效果却漏了 `SetType()`，或者 `SetCountLimit` 给了 0 / 负数
+- 字段效果漏了 `SetRange()`，注册了也不生效
+- 起动 / 快速 / 触发效果只写了一半（缺 `SetOperation()`）
+- `EFFECT_CANNOT_TRIGGER` / `EFFECT_CANNOT_ACTIVATE` 忘了 `SetReset`，会整局生效
+- 把「召唤成功」的触发点写成 `EVENT_SUMMON` / `EVENT_SPSUMMON`（应该用 `EVENT_*_SUCCESS`）
 - 脚本语法错误、`initial_effect` 运行时报错
 
 写卡的人多半遇到过这个场面：脚本改完、客户端一装、效果不亮、日志里一行红字，
@@ -21,6 +24,30 @@
 
 - **Lua 5.3**
 - 一份 YGOPro 目录：工具要从那里读 `script/constant.lua`、`script/utility.lua`、`script/procedure.lua`
+
+### Windows 下，三步跑起来
+
+**① 装 Lua 5.3**
+
+去 <https://github.com/dyne/luabinaries/releases> 取 `lua53.exe` 和 `lua53.dll`，**两个文件放同一个目录**（例如 `C:\lua`）。
+备用源：SourceForge 上 LuaBinaries 的「5.3.6 / Tools Executables / Win64」压缩包，解开就是这两个文件。
+
+确认能跑：`C:\lua\lua53.exe -v`
+
+> 别从 lua.org 下源码自己编——那里是 `.tar.gz` 源码包，Windows 上得先备好编译器，跟这个工具没关系。
+
+**② 认清两个路径**
+
+- `--root`：你的 YGOPro 安装目录，**也就是里面有 `script\` 文件夹的那一层**。工具要去这层读 `constant.lua` / `utility.lua` / `procedure.lua`，路径不对会直接报「required file not found」。
+- `--paths`：你要检查的卡脚本目录，例如 `…\expansions\script`。多个目录用 `;` 隔开。
+
+**③ 跑**
+
+```bash
+C:\lua\lua53.exe runner.lua --root D:\ygopro --paths D:\ygopro\expansions\script
+```
+
+第一次跑大概率会看到一屏「方法不存在」——**不是你的脚本坏了**，是白名单还没按你的卡库生成。做法见下面「那两份白名单」一节，重生成一次就好。
 
 ### 一条命令
 
@@ -82,7 +109,9 @@ lua53 runner.lua --root /path/to/ygopro --paths examples/script --cases examples
 1. **它不判定效果对不对。** 加载期回答不了这个问题，得靠真实对局。
 2. **假引擎不是真引擎。** 它只提供加载期会触及的那部分对象和方法；筛选函数的返回结果取决于你在
    测试卡上填的字段，不代表对局里的真实情况。
-3. **不读 cdb。** 想按卡的类型 / 等级分支的脚本，得在用例里显式指定。
+3. **不读 cdb。** 脚本里按卡的类型 / 等级 / 种族分支的地方，假引擎只能拿你在用例里填的字段去算。
+   （内置有一条「卡文里点名的卡有没有注册」的检查，它要读一张由 cdb 生成的映射表；仓库里不带这张表，
+   所以默认不生效。想用就自己生成。）
 4. **白名单得自己维护**（见上一节）。
 5. **行为用例还是手写的。** 没有自动生成，也没有覆盖率统计。
 6. **只覆盖加载期。** 连锁、时点、结算顺序一概不管。
