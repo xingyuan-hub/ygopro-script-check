@@ -61,11 +61,9 @@ C:\lua\lua53.exe runner.lua --root D:\ygopro --paths D:\ygopro\expansions\script
 
 ## 四、几个会卡住它的地方
 
-**报 `unknown Duel.xxx()`**：先确认这个名字在官方脚本里出现过没有。没出现过，多半是名字记错了（`DrawCards` 是错的，正确的是 `Draw`），或者抄了别的分支的 API。
+**报一屏「方法不存在」**：先看名字是不是写错了（`DrawCards` 是错的，正确的是 `Draw`）。名字没错、而且确实是引擎的 API，那可能是你的卡库用了官方卡池没用过的写法——补白名单的办法见 README「那两份白名单」。
 
 **报 `attempt to index a nil value`**：某个 `GetXxx()` 返回了 nil，而代码直接拿它取字段。常见原因是假引擎对那个位置返回空，不是脚本本身错——让它加个 nil 判断再继续。
-
-**一屏「方法不存在」**：白名单没覆盖到你用的方法。见 README「那两份白名单」。
 
 **路径带中文**：Lua 5.3 的 `io.open` 打不开中文路径，会报「文件不存在」，看着像文件没了。把目录改成纯英文。
 
