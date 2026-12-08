@@ -250,7 +250,8 @@ local ok, err = pcall(function()
     local C = base
 
     -- Optional name -> {ids} and id -> desc maps for the generic
-    -- "mentioned card name" lint.  Generated from heroDIY.cdb by
+    -- "mentioned card name" lint.  Generate them from your own card
+    -- database if you want that check; without the maps it is skipped.
 
     local name_map = {}
     local name_map_path = opts.name_map or (self_dir .. "/support/name_map.lua")
@@ -506,7 +507,7 @@ local ok, err = pcall(function()
                 local cid = tonumber(cidtxt)
                 if cid and cid ~= 0 and next(known_card_ids) and not known_card_ids[cid] then
                     add(result.errors, "cardid",
-                        "IsCode(" .. cidtxt .. ") references a card id not in cards.cdb/heroDIY.cdb")
+                        "IsCode(" .. cidtxt .. ") references a card id not in cards.cdb")
                 end
             end
 
