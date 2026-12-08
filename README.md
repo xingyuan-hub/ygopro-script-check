@@ -1,6 +1,10 @@
 # ygopro-script-check
 
-给 YGOPro / EDOPro 的 Lua 卡脚本做**加载期检查**的最小工具。
+在打开游戏之前，把 YGOPro Lua 卡脚本里的错找出来。
+
+扫过官方卡池的 13719 个卡脚本，其中 **9 张**在调用引擎里根本不存在的函数。
+
+![跑一遍的样子](screenshot.png)
 
 ## 能干嘛
 
